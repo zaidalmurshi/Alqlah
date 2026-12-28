@@ -7,7 +7,8 @@ from functools import wraps
 import urllib.parse
 
 app = Flask(__name__)
-app.secret_key = 'alqalaa_secret_key_2026'
+import os
+app.secret_key = os.environ.get('SECRET_KEY', 'dev-only-change-me')
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///alqalaa.db'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 db = SQLAlchemy(app)
@@ -24,7 +25,8 @@ class User(UserMixin, db.Model):
 
 @login_manager.user_loader
 def load_user(user_id):
-    return User.query.get(int(user_id))
+    return db.session.get(User, int(user_id))
+
 
 def admin_required(f):
     @wraps(f)
